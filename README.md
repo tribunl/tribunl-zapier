@@ -15,7 +15,7 @@ no payment or release action and never moves money.
 
 ## Status, honestly
 
-Source published Dec 22, 2026. Platform submission/review pending; not listed or verified by the platform yet. Mock tests 19/19 pass; zapier-platform validate passes with warnings only and a local build succeeds (Dec 23, 2026 working copy); live smoke pending. No payment or release action.
+Source published Dec 22, 2026. Privately registered and pushed Dec 23, 2026, app ID 253987, version 0.0.0. Private only: test Zaps, live smoke, company-domain admin, public review, and listing are pending; not listed or verified by the platform yet. Mock tests 19/19 pass; zapier-platform validate passes with warnings only. No payment, transfer, or release action.
 
 ## Local test
 
@@ -179,8 +179,7 @@ the other staging packs; plan for it.
 - Staging package, plain JavaScript. Core logic has no runtime
   dependencies; zapier-platform-core is pinned in package.json
   for push time and is not installed here.
-- Not registered, not pushed, not listed, no live proof yet.
-  Local validate and build pass in the Dec 23, 2026 working copy.
+- Privately registered and pushed Dec 23, 2026, app ID 253987, version 0.0.0. Not listed, no live proof yet. Local validate and build pass in the Dec 23, 2026 working copy.
 - The integration judges and signals. It does not pay, release,
   merge, publish, or send on your behalf.
 - A complete verdict is evidence about the checked work against
@@ -193,16 +192,7 @@ the other staging packs; plan for it.
    including whether `/health` rejects a bad key.
 2. Done locally Dec 23, 2026: validate and build pass after
    string-default, cleanInputData, and base URL allowlist fixes.
-3. Registration route prepared Dec 23, 2026:
-   `.github/workflows/zapier-register-push.yml` (manual dispatch
-   only) reads the `ZAPIER_DEPLOY_KEY` repository secret, registers
-   Tribunl only if `.zapierapprc` is absent, then pushes and uploads
-   `.zapierapprc` as an artifact. Commit that artifact file to the
-   repo root after the first run so reruns never duplicate the app.
-   Company-domain admin and reviewer test account still pending.
-4. Private push and test Zaps for every operation, successful
-   runs kept for review.
+3. Done Dec 23, 2026: privately registered and pushed via .github/workflows/zapier-register-push.yml, app ID 253987, version 0.0.0, .zapierapprc committed so reruns never duplicate the app. Company-domain admin and reviewer test account still pending.
+4. Test Zaps for every operation in the private app, successful runs kept for review.
 5. Public submission and app review, then the 90 day beta.
-6. Discovery sync after listing is real: site, docs, llms.txt,
-   agent card, registration, OpenAPI, GitHub. No copy may claim
-   the listing before it exists.
+6. Discovery sync for private registration done Dec 23, 2026: site, docs, sdk, llms.txt, agent card, registration. Sync again after listing is real. No copy may claim the listing before it exists.
