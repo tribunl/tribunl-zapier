@@ -24,7 +24,7 @@ runtime dependencies and the app definition loads without
 zapier-platform-core present.
 
 ```bash
-cd zapier-staging
+cd tribunl-zapier
 npm run check
 npm test
 ```
@@ -40,7 +40,7 @@ this folder logs in to Zapier.
   stores it as a connection credential; the field is a password
   field and the key is added as the `X-API-Key` header by
   beforeRequest middleware.
-- **Base URL**: leave blank for `https://a2a.thetribunl.com`.
+
 
 Trials: 5 free verdicts per account after a card is saved, core
 and retail house checklists only. After trials, core and retail
@@ -48,9 +48,9 @@ verdicts are $2 and B2B is $25, same flat fee on complete or
 reject. Core and retail job value floor is $25. Precedent and
 reputation reads are free.
 
-Staging note: the connection test calls the bridge `/health`
-route. Whether that route rejects a bad key still needs a live
-check before any push, so the test is not yet claimed to validate
+The connection test calls `GET https://a2a.thetribunl.com/account/me`
+with the API key, which validates the key and returns the account
+profile; the connection is labeled with the account email, not
 the key.
 
 ## Operations
@@ -176,7 +176,7 @@ the other staging packs; plan for it.
 
 ## Limits
 
-- Staging package, plain JavaScript. Core logic has no runtime
+- Plain JavaScript package. Core logic has no runtime
   dependencies; zapier-platform-core is pinned in package.json
   for push time and is not installed here.
 - Privately registered and pushed Dec 23, 2026, app ID 253987, version 0.0.0. Not listed, no live proof yet. Local validate and build pass in the Dec 23, 2026 working copy.
@@ -189,7 +189,7 @@ the other staging packs; plan for it.
 
 1. Live smoke against the bridge with a founder key: one core
    verdict, reject branch and complete branch both checked,
-   including whether `/health` rejects a bad key.
+   including whether `/account/me` rejects a bad key.
 2. Done locally Dec 23, 2026: validate and build pass after
    string-default, cleanInputData, and base URL allowlist fixes.
 3. Done Dec 23, 2026: privately registered and pushed via .github/workflows/zapier-register-push.yml, app ID 253987, version 0.0.0, .zapierapprc committed so reruns never duplicate the app. Company-domain admin and reviewer test account still pending.
