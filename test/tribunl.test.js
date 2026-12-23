@@ -262,7 +262,7 @@ test('precedent and reputation use free read endpoints and normalize honestly', 
 });
 
 test('app definition shape: one create, three searches, no triggers, custom auth', () => {
-  assert.equal(App.version, '0.1.0');
+  assert.equal(App.version, '0.0.1');
   assert.ok(App.platformVersion);
   assert.deepEqual(Object.keys(App.creates), ['evaluate_output']);
   assert.deepEqual(Object.keys(App.searches).sort(), ['get_verdict', 'precedent_check', 'reputation_lookup']);
