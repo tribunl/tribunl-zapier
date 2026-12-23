@@ -1,26 +1,23 @@
 'use strict';
 
 /*
- * Custom (API key) authentication (staging).
+ * Custom (API key) authentication.
  *
- * The user connects with a Tribunl API key. The key reaches
- * perform functions as bundle.authData.apiKey and is added to
- * requests by the beforeRequest middleware in index.js.
+ * The user connects with a Tribunl API key. The key reaches perform
+ * functions as bundle.authData.apiKey and is added to requests by the
+ * beforeRequest middleware in index.js.
  *
- * Staging uncertainty: the test call hits the bridge /health
- * route, the same route the n8n staging credential test uses.
- * That proves the bridge is reachable with the connection
- * applied. Whether /health rejects a bad key, and whether a
- * dedicated authenticated profile route exists, must be verified
- * before any push. Do not claim the test validates the key until
- * that check has run.
+ * The connection test calls GET /account/me on DEFAULT_BASE_URL
+ * (https://a2a.thetribunl.com), which validates the key and returns
+ * the account profile used for the connection label.
  */
 
-const { baseUrlFrom, parseResponse } = require('./lib/client');
+const { DEFAULT_BASE_URL } = require('./lib/tribunl');
+const { parseResponse } = require('./lib/client');
 
 const test = async (z, bundle) => {
   const response = await z.request({
-    url: `${baseUrlFrom(bundle)}/health`,
+    url: `${DEFAULT_BASE_URL}/account/me`,
     method: 'GET',
   });
   return parseResponse(response) || {};
@@ -28,6 +25,7 @@ const test = async (z, bundle) => {
 
 module.exports = {
   type: 'custom',
+  test,
   fields: [
     {
       key: 'apiKey',
@@ -37,14 +35,6 @@ module.exports = {
       helpText:
         'Tribunl API key from your Tribunl account at https://thetribunl.com. Trials: 5 free verdicts per account after a card is saved, core and retail checklists only.',
     },
-    {
-      key: 'baseUrl',
-      label: 'Base URL',
-      type: 'string',
-      required: false,
-      helpText:
-        'Leave blank for https://a2a.thetribunl.com. Change only if Tribunl gives you another bridge URL.',
-    },
   ],
-  test,
+  connectionLabel: '{{email}}',
 };
