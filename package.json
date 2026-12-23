@@ -36,7 +36,7 @@
     "check": "node --check index.js && node --check authentication.js && node --check lib/tribunl.js && node --check lib/client.js && node --check lib/fields.js && node --check creates/evaluate_output.js && node --check searches/get_verdict.js && node --check searches/precedent_check.js && node --check searches/reputation_lookup.js",
     "test": "node --test"
   },
-  "version": "0.0.1",
+  "version": "0.0.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/tribunl/tribunl-zapier.git"
