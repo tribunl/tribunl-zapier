@@ -78,7 +78,7 @@ module.exports = {
         label: 'Limit',
         type: 'integer',
         required: false,
-        default: 5,
+        default: '5',
       },
     ],
     outputFields: [

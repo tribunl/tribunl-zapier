@@ -1,0 +1,6 @@
+node_modules/
+build/
+package-lock.json
+# .zapierapprc is intentionally NOT ignored: Zapier says it should be
+# checked into source control. Committing it after the first register
+# run is what stops later workflow runs from creating a duplicate app.

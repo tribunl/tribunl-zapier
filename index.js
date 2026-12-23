@@ -37,6 +37,7 @@ const App = {
   version: require('./package.json').version,
   platformVersion: platformVersion(),
   authentication,
+  flags: { cleanInputData: false },
   beforeRequest: [addApiKeyHeader],
   afterResponse: [],
   triggers: {},

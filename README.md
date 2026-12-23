@@ -15,7 +15,7 @@ no payment or release action and never moves money.
 
 ## Status, honestly
 
-Source published Dec 22, 2026. Platform submission/review pending; not listed or verified by the platform yet. Mock tests pass; live smoke pending. No payment or release action.
+Source published Dec 22, 2026. Platform submission/review pending; not listed or verified by the platform yet. Mock tests 19/19 pass; zapier-platform validate passes with warnings only and a local build succeeds (Dec 23, 2026 working copy); live smoke pending. No payment or release action.
 
 ## Local test
 
@@ -29,10 +29,10 @@ npm run check
 npm test
 ```
 
-`zapier-platform validate` and `zapier-platform test` from the
-Zapier Platform CLI have not been run. They need the CLI and
-zapier-platform-core installed, and validate is a gate before any
-push. Nothing in this folder logs in to Zapier.
+With zapier-platform-core and the Platform CLI installed,
+`zapier-platform validate` passes (25 checks, warnings only) and
+`zapier-platform build` succeeds from a clean copy. Nothing in
+this folder logs in to Zapier.
 
 ## Connection
 
@@ -180,7 +180,7 @@ the other staging packs; plan for it.
   dependencies; zapier-platform-core is pinned in package.json
   for push time and is not installed here.
 - Not registered, not pushed, not listed, no live proof yet.
-  `zapier-platform validate` has not run.
+  Local validate and build pass in the Dec 23, 2026 working copy.
 - The integration judges and signals. It does not pay, release,
   merge, publish, or send on your behalf.
 - A complete verdict is evidence about the checked work against
@@ -191,10 +191,15 @@ the other staging packs; plan for it.
 1. Live smoke against the bridge with a founder key: one core
    verdict, reject branch and complete branch both checked,
    including whether `/health` rejects a bad key.
-2. Install zapier-platform-core and the Platform CLI, run
-   `zapier-platform validate`, fix what it flags.
-3. Zapier account and developer registration, company-domain
-   admin, test account for reviewers.
+2. Done locally Dec 23, 2026: validate and build pass after
+   string-default, cleanInputData, and base URL allowlist fixes.
+3. Registration route prepared Dec 23, 2026:
+   `.github/workflows/zapier-register-push.yml` (manual dispatch
+   only) reads the `ZAPIER_DEPLOY_KEY` repository secret, registers
+   Tribunl only if `.zapierapprc` is absent, then pushes and uploads
+   `.zapierapprc` as an artifact. Commit that artifact file to the
+   repo root after the first run so reruns never duplicate the app.
+   Company-domain admin and reviewer test account still pending.
 4. Private push and test Zaps for every operation, successful
    runs kept for review.
 5. Public submission and app review, then the 90 day beta.

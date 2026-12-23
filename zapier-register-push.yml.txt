@@ -1,0 +1,112 @@
+name: Zapier register and push
+
+# Manual only. Registers the Tribunl integration once (only when
+# .zapierapprc is absent from the repo) and pushes the current version.
+# The deploy key lives only in the ZAPIER_DEPLOY_KEY repository secret.
+# It is written to ~/.zapierrc on the runner and never printed.
+# After the first successful run, download the zapierapprc artifact and
+# commit .zapierapprc to the repo root. Later runs then skip register
+# entirely and only push, so no duplicate integration is created.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zapier-register-push
+  cancel-in-progress: false
+
+jobs:
+  register-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Require deploy key secret
+        env:
+          ZAPIER_DEPLOY_KEY: ${{ secrets.ZAPIER_DEPLOY_KEY }}
+        run: |
+          set -eu
+          if [ -z "${ZAPIER_DEPLOY_KEY:-}" ]; then
+            echo "Missing repository secret ZAPIER_DEPLOY_KEY." >&2
+            echo "Add it under Settings > Secrets and variables > Actions." >&2
+            exit 1
+          fi
+          echo "ZAPIER_DEPLOY_KEY secret is present."
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run tests and syntax check
+        run: |
+          npm test
+          npm run check
+
+      - name: Validate integration
+        run: npx zapier-platform validate --without-style
+
+      - name: Write Zapier credentials
+        env:
+          ZAPIER_DEPLOY_KEY: ${{ secrets.ZAPIER_DEPLOY_KEY }}
+        run: |
+          set -eu
+          umask 077
+          jq -n --arg key "$ZAPIER_DEPLOY_KEY" '{deployKey: $key}' > "$HOME/.zapierrc"
+          chmod 600 "$HOME/.zapierrc"
+          echo "Wrote ~/.zapierrc (contents not printed)."
+
+      - name: Register Tribunl if not already linked
+        run: |
+          set -eu
+          if [ -f .zapierapprc ]; then
+            echo ".zapierapprc already committed; skipping register to avoid a duplicate integration."
+          else
+            npx zapier-platform register "Tribunl" \
+              --desc "Tribunl is an independent verdict step that checks delivered work against a locked checklist and returns complete or reject." \
+              --url "https://thetribunl.com" \
+              --audience global \
+              --role employee \
+              --category ai-agents \
+              --no-subscribe \
+              --yes
+          fi
+          test -f .zapierapprc
+
+      - name: Push integration version
+        run: npx zapier-platform push
+
+      - name: Print app ID
+        if: always()
+        run: |
+          set -eu
+          if [ -f .zapierapprc ]; then
+            app_id="$(jq -r '.id // empty' .zapierapprc)"
+            if [ -n "$app_id" ]; then
+              echo "Zapier app ID: $app_id"
+              echo "Zapier app ID: $app_id" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo ".zapierapprc exists but has no id field." >&2
+              exit 1
+            fi
+          else
+            echo "No .zapierapprc was produced." >&2
+            exit 1
+          fi
+
+      - name: Upload .zapierapprc artifact
+        if: always() && hashFiles('.zapierapprc') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: zapierapprc
+          path: .zapierapprc
+          if-no-files-found: error
+          retention-days: 30
