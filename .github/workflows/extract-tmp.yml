@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  workflows: write
 jobs:
   extract:
     runs-on: ubuntu-latest
@@ -14,7 +13,11 @@ jobs:
           set -euo pipefail
           tar -tzf zapier-register-repo.tar.gz
           tar -xzf zapier-register-repo.tar.gz
-          rm zapier-register-repo.tar.gz .github/workflows/extract-tmp.yml
+          echo "===BEGIN ZAPIER WORKFLOW==="
+          cat .github/workflows/zapier-register-push.yml
+          echo "===END ZAPIER WORKFLOW==="
+          mv .github/workflows/zapier-register-push.yml ./zapier-register-push.yml.txt
+          rm zapier-register-repo.tar.gz
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
