@@ -1,0 +1,44 @@
+{
+  "author": "Tribunl",
+  "dependencies": {
+    "zapier-platform-core": "19.4.0"
+  },
+  "description": "Tribunl integration for Zapier: check this output before the next step runs, with an independent complete or reject verdict and a releasable signal for branching.",
+  "devDependencies": {
+    "zapier-platform-cli": "^19.4.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "index.js",
+    "authentication.js",
+    "creates",
+    "searches",
+    "lib",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://thetribunl.com/pay-on-complete/",
+  "keywords": [
+    "zapier",
+    "tribunl",
+    "ai-agents",
+    "evaluation",
+    "pay-on-complete",
+    "verification"
+  ],
+  "license": "MIT",
+  "main": "index.js",
+  "name": "tribunl-zapier",
+  "scripts": {
+    "check": "node --check index.js && node --check authentication.js && node --check lib/tribunl.js && node --check lib/client.js && node --check lib/fields.js && node --check creates/evaluate_output.js && node --check searches/get_verdict.js && node --check searches/precedent_check.js && node --check searches/reputation_lookup.js",
+    "test": "node --test"
+  },
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tribunl/tribunl-zapier.git"
+  }
+}

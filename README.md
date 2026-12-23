@@ -1,0 +1,203 @@
+# Tribunl for Zapier
+
+Check this output before the next step runs.
+
+Tribunl is an independent evaluator: delivered work is judged
+against a brief and checklist locked before judging, inside a TEE,
+and returns a complete or reject verdict with a signed evidence
+receipt. Tribunl has no stake in complete versus reject, earns the
+same flat fee either way, and never holds job funds. Your Zap
+decides what the next step does with the signal.
+
+This integration returns a verdict and a `releasable` boolean for
+branching with Paths or Filter. It is a verdict step only. It has
+no payment or release action and never moves money.
+
+## Status, honestly
+
+Source published Dec 22, 2026. Platform submission/review pending; not listed or verified by the platform yet. Mock tests pass; live smoke pending. No payment or release action.
+
+## Local test
+
+No install is needed for the mock test suite. The core has no
+runtime dependencies and the app definition loads without
+zapier-platform-core present.
+
+```bash
+cd zapier-staging
+npm run check
+npm test
+```
+
+`zapier-platform validate` and `zapier-platform test` from the
+Zapier Platform CLI have not been run. They need the CLI and
+zapier-platform-core installed, and validate is a gate before any
+push. Nothing in this folder logs in to Zapier.
+
+## Connection
+
+- **API Key**: Tribunl API key from your Tribunl account. Zapier
+  stores it as a connection credential; the field is a password
+  field and the key is added as the `X-API-Key` header by
+  beforeRequest middleware.
+- **Base URL**: leave blank for `https://a2a.thetribunl.com`.
+
+Trials: 5 free verdicts per account after a card is saved, core
+and retail house checklists only. After trials, core and retail
+verdicts are $2 and B2B is $25, same flat fee on complete or
+reject. Core and retail job value floor is $25. Precedent and
+reputation reads are free.
+
+Staging note: the connection test calls the bridge `/health`
+route. Whether that route rejects a bad key still needs a live
+check before any push, so the test is not yet claimed to validate
+the key.
+
+## Operations
+
+- **Evaluate Output** (create): brief, deliverable, job type,
+  optional custom rubric ID, job value, optional agreement ID and
+  idempotency key, finality, short in-step polling, and
+  fail-closed behavior. Returns one verdict object.
+- **Get Verdict** (search): task ID, optional bounded polling.
+  Returns a one-item array, held or final, so Paths can branch.
+  Pending is never releasable.
+- **Precedent Check** (search): free search over past rejected
+  verdicts. Read the reject reasoning before submitting so the
+  same mistake is not repeated. Absence of precedent is not
+  approval. No match returns an empty array.
+- **Reputation Lookup** (search): free public record with
+  denominators, not a score.
+
+There are no triggers. Tribunl judges when your Zap asks; it does
+not watch for events.
+
+## Branching pattern
+
+```text
+Trigger or worker step
+  -> Tribunl Evaluate Output
+  -> Paths: releasable is true
+       -> next step (your app, dedupe on idempotencyKey)
+     Paths: releasable is false
+       -> hold, fix, or route for review
+```
+
+Branch on `releasable`, never on `verdict` alone. A complete
+verdict inside the appeal window is not final yet, and an
+unsigned complete holds. See `examples/zap-outline.md` for the
+full outline, including the Delay plus Get Verdict pattern for
+slow judging and appeal-window finality. The example is an
+outline to build by hand, not an importable Zap.
+
+## Output
+
+Evaluate Output and Get Verdict return fields like:
+
+```json
+{
+  "id": "task-id",
+  "verdict": "complete",
+  "status": "completed",
+  "state": "final",
+  "reason": "appeal-window-closed",
+  "releasable": true,
+  "signed": true,
+  "taskId": "task-id",
+  "leaf": "0x...",
+  "signer": "0x...",
+  "receiptUrl": "https://thetribunl.com/verdicts",
+  "checklistId": "core-research",
+  "checklistHash": "0x...",
+  "idempotencyKey": "tribunl-zapier-...",
+  "failedChecks": [],
+  "summary": "..."
+}
+```
+
+Fields the server does not return stay null. Nothing is invented.
+The fallback sample in the code uses dummy values only.
+
+## Finality and fail-closed rules
+
+`releasable` is true only on a final, signed, complete verdict:
+
+- immediate finality chosen before judging, or
+- a recorded appeal waiver, or
+- the 48 hour appeal window passed.
+
+Reject, pending, pending-finality, payment required, judge error,
+timeout, malformed response, unknown verdict, and unsigned
+verdict all return `releasable: false`. With **Fail Closed** on,
+which is the default, HTTP errors and timeouts return a held
+result instead of stopping the Zap. Turn it off only when a
+stopped Zap is safer than a held branch for your use case.
+
+Finality and appeal waiver are workflow-owner choices. Never set
+them from model output.
+
+## Polling limits
+
+In-step polling defaults to 25 seconds because a Zap step cannot
+wait minutes. If judging takes longer, Evaluate Output holds with
+reason `timeout` and carries the `taskId`. Add a Delay step, then
+Get Verdict, then branch again. The same pattern covers the 48
+hour appeal window: delay until `appealDeadline`, then Get
+Verdict. Never rerun Evaluate Output to check on a task; that
+judges again.
+
+## Idempotency
+
+If you do not supply an idempotency key, one is derived from the
+agreement ID, checklist, brief, and deliverable. The same inputs
+derive the same key. The submit call is not claimed to be
+server-idempotent, so a Zap rerun or a Zapier retry may judge
+again. The next step must dedupe on the returned
+`idempotencyKey` before it pays, publishes, merges, or sends
+anything that must happen once.
+
+## Zapier policy framing
+
+Zapier publishing requirements bar integrations that facilitate
+financial transactions, asset transfers, or payment processing.
+This integration is framed and built as a verdict step only: it
+judges work and returns a signal, and the caller's own next step
+decides what happens. There is no payment, transfer, or release
+action to review. Keep it that way in copy and in code.
+
+Per Zapier docs at build time, public publishing is free, goes
+through app review, and then sits in public beta for 90 days
+before becoming public. Review also expects production HTTPS
+endpoints, documented APIs, every action and search tested in
+live Zaps with successful runs, a non-expiring test account, and
+an admin on the company email domain. Recheck the current
+requirements before any submission. This is a slower path than
+the other staging packs; plan for it.
+
+## Limits
+
+- Staging package, plain JavaScript. Core logic has no runtime
+  dependencies; zapier-platform-core is pinned in package.json
+  for push time and is not installed here.
+- Not registered, not pushed, not listed, no live proof yet.
+  `zapier-platform validate` has not run.
+- The integration judges and signals. It does not pay, release,
+  merge, publish, or send on your behalf.
+- A complete verdict is evidence about the checked work against
+  the locked checklist. It is not a promise about future work.
+
+## Next gates, each its own founder yes
+
+1. Live smoke against the bridge with a founder key: one core
+   verdict, reject branch and complete branch both checked,
+   including whether `/health` rejects a bad key.
+2. Install zapier-platform-core and the Platform CLI, run
+   `zapier-platform validate`, fix what it flags.
+3. Zapier account and developer registration, company-domain
+   admin, test account for reviewers.
+4. Private push and test Zaps for every operation, successful
+   runs kept for review.
+5. Public submission and app review, then the 90 day beta.
+6. Discovery sync after listing is real: site, docs, llms.txt,
+   agent card, registration, OpenAPI, GitHub. No copy may claim
+   the listing before it exists.
