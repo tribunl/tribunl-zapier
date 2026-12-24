@@ -19,6 +19,7 @@ const test = async (z, bundle) => {
   const response = await z.request({
     url: `${DEFAULT_BASE_URL}/account/me`,
     method: 'GET',
+    headers: { 'A2A-Version': '1.0' },
   });
   return parseResponse(response) || {};
 };
