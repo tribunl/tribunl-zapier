@@ -15,7 +15,7 @@ no payment or release action and never moves money.
 
 ## Status, honestly
 
-Source published Dec 22, 2026. Privately registered and pushed Dec 23, 2026, app ID 253987, version 0.0.0. Private only: test Zaps, live smoke, company-domain admin, public review, and listing are pending; not listed or verified by the platform yet. Mock tests 19/19 pass; zapier-platform validate passes with warnings only. No payment, transfer, or release action.
+Source published Dec 22, 2026. Privately registered and pushed Dec 23, 2026, app ID 253987, version  0.0.0. Live test Dec 23, 2026: signed reject verdict, job 9000000056. Private app pending public review and listing.  Private only: test Zaps, company-domain admin, public review, and listing are pending; not listed or verified by the platform yet. Mock tests 19/19 pass; zapier-platform validate passes with warnings only. No payment, transfer, or release action.
 
 ## Local test
 
@@ -179,7 +179,7 @@ the other staging packs; plan for it.
 - Plain JavaScript package. Core logic has no runtime
   dependencies; zapier-platform-core is pinned in package.json
   for push time and is not installed here.
-- Privately registered and pushed Dec 23, 2026, app ID 253987, version 0.0.0. Not listed, no live proof yet. Local validate and build pass in the Dec 23, 2026 working copy.
+- Privately registered and pushed Dec 23, 2026, app ID 253987, version 0.0.0. Not listed, live signed reject proof Dec 23, job 9000000056. Local validate and build pass in the Dec 23, 2026 working copy.
 - The integration judges and signals. It does not pay, release,
   merge, publish, or send on your behalf.
 - A complete verdict is evidence about the checked work against
@@ -187,8 +187,8 @@ the other staging packs; plan for it.
 
 ## Next gates, each its own founder yes
 
-1. Live smoke against the bridge with a founder key: one core
-   verdict, reject branch and complete branch both checked,
+1. Reject done Dec 23, job 9000000056. Remaining: Live smoke against the bridge with a founder key: one core
+   verdict,  complete branch checked,
    including whether `/account/me` rejects a bad key.
 2. Done locally Dec 23, 2026: validate and build pass after
    string-default, cleanInputData, and base URL allowlist fixes.
