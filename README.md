@@ -202,3 +202,6 @@ the other staging packs; plan for it.
 4. Test Zaps for every operation in the private app, successful runs kept for review.
 5. Public submission and app review, then the 90 day beta.
 6. Discovery sync for private registration done Dec 23, 2026: site, docs, sdk, llms.txt, agent card, registration. Sync again after listing is real. No copy may claim the listing before it exists.
+
+If Tribunl is useful to your agents, a [star](https://github.com/tribunl/tribunl-zapier) helps other developers find it.
+
